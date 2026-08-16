@@ -231,3 +231,115 @@
   background-color: #a34848;
   color: #ffffff;
 }
+/* Botón de minimizar en el temporizador normal */
+.encabezado-temporizador {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 5px;
+}
+
+.boton-minimizar {
+  background: transparent;
+  border: 1px solid var(--borde-tarjeta);
+  color: var(--texto-secundario);
+  border-radius: 4px;
+  cursor: pointer;
+  padding: 2px 6px;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+
+.boton-minimizar:hover {
+  border-color: var(--verde-suculenta);
+  color: var(--verde-brillante);
+}
+
+/* Widget Flotante Pequeño (Estilo Windows Focus Session) */
+.widget-flotante {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  width: 200px;
+  background-color: var(--bg-tarjeta);
+  border: 2px solid var(--verde-suculenta);
+  border-radius: 12px;
+  padding: 15px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+  z-index: 1000;
+  animation: popup 0.2s ease-out;
+}
+
+@keyframes popup {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.encabezado-widget {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: bold;
+  color: var(--texto-secundario);
+  margin-bottom: 10px;
+}
+
+.encabezado-widget span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 130px;
+}
+
+.botones-widget button {
+  background: none;
+  border: none;
+  color: var(--texto-secundario);
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 2px 4px;
+}
+
+.botones-widget button:hover {
+  color: var(--texto-blanco);
+}
+
+.reloj-widget {
+  font-size: 2rem;
+  font-family: monospace;
+  font-weight: bold;
+  color: var(--verde-brillante);
+  text-align: center;
+  margin: 10px 0;
+}
+
+.controles-widget {
+  display: flex;
+  justify-content: center;
+}
+
+.boton-play-widget {
+  background-color: var(--verde-suculenta);
+  color: var(--texto-blanco);
+  border: none;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s;
+}
+
+.boton-play-widget:hover {
+  background-color: var(--verde-brillante);
+}

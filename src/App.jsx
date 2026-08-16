@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import './App.css';
 
 function App() {
@@ -6,23 +6,125 @@ function App() {
   const [fechaEntrega, setFechaEntrega] = useState('');
   const [tiempoEstimado, setTiempoEstimado] = useState('');
 
-  // 1. Cargar tareas iniciales desde localStorage si existen
   const [tareas, setTareas] = useState(() => {
     const tareasGuardadas = localStorage.getItem('mis_tareas');
     return tareasGuardadas ? JSON.parse(tareasGuardadas) : [];
   });
 
-  // Estados para el Temporizador
   const [tareaActiva, setTareaActiva] = useState(null);
   const [segundosRestantes, setSegundosRestantes] = useState(0);
   const [enEjecucion, setEnEjecucion] = useState(false);
 
-  // 2. Guardar en localStorage cada vez que cambia el arreglo 'tareas'
+  const canvasRef = useRef(null);
+  const videoRef = useRef(null);
+  const [pipActivo, setPipActivo] = useState(false);
+
   useEffect(() => {
     localStorage.setItem('mis_tareas', JSON.stringify(tareas));
   }, [tareas]);
 
-  // Hook del temporizador
+  const reproducirAlarma = () => {
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      const audioCtx = new AudioContext();
+
+      [0, 0.3, 0.6].forEach((delay) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + delay + 0.25);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + 0.25);
+      });
+    } catch (e) {
+      console.log('Audio no permitido automáticamente', e);
+    }
+  };
+
+  // Renderizado en Canvas con cuenta regresiva en minutos y alta definición (HiDPI)
+  const dibujarRelojCuentaRegresiva = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    // Escala interna Retina / High-DPI para cero textura borrosa
+    const dpr = 2;
+    const size = 130;
+    canvas.width = size * dpr;
+    canvas.height = size * dpr;
+
+    ctx.scale(dpr, dpr);
+
+    const centroX = size / 2;
+    const centroY = size / 2;
+    const radio = 46;
+
+    // Fondo oscuro sólido
+    ctx.fillStyle = '#2b2d30';
+    ctx.fillRect(0, 0, size, size);
+
+    // Dibujar las marcas del dial
+    const totalMarcas = 20;
+    for (let i = 0; i < totalMarcas; i++) {
+      const angulo = (i * 2 * Math.PI) / totalMarcas - Math.PI / 2;
+      const x1 = centroX + Math.cos(angulo) * (radio - 6);
+      const y1 = centroY + Math.sin(angulo) * (radio - 6);
+      const x2 = centroX + Math.cos(angulo) * radio;
+      const y2 = centroY + Math.sin(angulo) * radio;
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.strokeStyle = '#3a3d42';
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+
+    if (tareaActiva) {
+      const totalSegundosObjetivo = tareaActiva.tiempoEstimado * 60;
+      
+      // Progreso consumido para mover la aguja
+      const progreso = 1 - segundosRestantes / totalSegundosObjetivo;
+      const anguloAguja = progreso * 2 * Math.PI - Math.PI / 2;
+
+      // Aguja en verde suculenta
+      const ax1 = centroX + Math.cos(anguloAguja) * (radio - 8);
+      const ay1 = centroY + Math.sin(anguloAguja) * (radio - 8);
+      const ax2 = centroX + Math.cos(anguloAguja) * (radio + 3);
+      const ay2 = centroY + Math.sin(anguloAguja) * (radio + 3);
+
+      ctx.beginPath();
+      ctx.moveTo(ax1, ay1);
+      ctx.lineTo(ax2, ay2);
+      ctx.strokeStyle = '#70b38f';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      // CUENTA REGRESIVA: Muestra los minutos restantes en orden descendente (ej. 15 min, 14 min...)
+      const minutosRestantes = Math.ceil(segundosRestantes / 60);
+      
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 15px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${minutosRestantes} min`, centroX, centroY);
+    }
+  };
+
+  useEffect(() => {
+    dibujarRelojCuentaRegresiva();
+  }, [segundosRestantes, tareaActiva]);
+
+  // Hook del temporizador (cuenta regresiva de segundos)
   useEffect(() => {
     let intervalo = null;
 
@@ -32,11 +134,43 @@ function App() {
       }, 1000);
     } else if (segundosRestantes === 0 && enEjecucion) {
       setEnEjecucion(false);
+      reproducirAlarma();
       alert(`¡Tiempo completado para la tarea: "${tareaActiva?.titulo}"!`);
     }
 
     return () => clearInterval(intervalo);
   }, [enEjecucion, segundosRestantes, tareaActiva]);
+
+  // Activar Picture-in-Picture con controles del sistema
+  const alternarVentanaFlotante = async () => {
+    try {
+      if (!document.pictureInPictureElement) {
+        const stream = canvasRef.current.captureStream(30);
+        videoRef.current.srcObject = stream;
+
+        if ('mediaSession' in navigator) {
+          navigator.mediaSession.setActionHandler('pause', () => setEnEjecucion(false));
+          navigator.mediaSession.setActionHandler('play', () => setEnEjecucion(true));
+          navigator.mediaSession.setActionHandler('stop', () => {
+            setEnEjecucion(false);
+            setTareaActiva(null);
+            setSegundosRestantes(0);
+            if (document.pictureInPictureElement) document.exitPictureInPicture();
+          });
+        }
+
+        await videoRef.current.play();
+        await videoRef.current.requestPictureInPicture();
+        setPipActivo(true);
+      } else {
+        await document.exitPictureInPicture();
+        setPipActivo(false);
+      }
+    } catch (error) {
+      console.error('Error al activar Picture-in-Picture:', error);
+      alert('Tu navegador requiere interacción previa para activar la ventana flotante.');
+    }
+  };
 
   const iniciarEnfoque = (tarea) => {
     setTareaActiva(tarea);
@@ -76,20 +210,23 @@ function App() {
     setTiempoEstimado('');
   };
 
-  // 3. Función para eliminar una tarea de la lista
   const eliminarTarea = (id) => {
     const tareasFiltradas = tareas.filter((tarea) => tarea.id !== id);
     setTareas(tareasFiltradas);
 
-    // Si borramos la tarea que estaba activa en el temporizador, lo detenemos
     if (tareaActiva && tareaActiva.id === id) {
       setTareaActiva(null);
       setEnEjecucion(false);
+      setSegundosRestantes(0);
     }
   };
 
   return (
     <div className="app-container">
+      {/* Canvas y Video para transmitir el temporizador superpuesto */}
+      <canvas ref={canvasRef} style={{ display: 'none' }} />
+      <video ref={videoRef} autoPlay muted style={{ display: 'none' }} />
+
       <header className="header">
         <h1>MI ORGANIZADOR DE TIEMPO</h1>
         <p>Gestiona tus pendientes y enfócate sin distracciones</p>
@@ -136,14 +273,24 @@ function App() {
           </form>
         </section>
 
-        {/* Columna Derecha: Temporizador y Lista de Tareas */}
+        {/* Columna Derecha: Temporizador y Lista */}
         <section className="panel">
           <h2>Mis Pendientes ({tareas.length})</h2>
 
-          {/* Temporizador */}
+          {/* Temporizador Principal */}
           {tareaActiva && (
             <div className="bloque-temporizador">
-              <span className="etiqueta-enfoque">ENFOQUE EN CURSO</span>
+              <div className="encabezado-temporizador">
+                <span className="etiqueta-enfoque">ENFOQUE EN CURSO</span>
+                <button
+                  className="boton-minimizar"
+                  onClick={alternarVentanaFlotante}
+                  title="Superponer en otras pestañas"
+                >
+                  {pipActivo ? 'Restaurar' : '🗔 Superponer en pantalla'}
+                </button>
+              </div>
+
               <h3>{tareaActiva.titulo}</h3>
               <div className="reloj-digital">{formatearTiempo(segundosRestantes)}</div>
 
@@ -159,6 +306,7 @@ function App() {
                   onClick={() => {
                     setEnEjecucion(false);
                     setTareaActiva(null);
+                    setSegundosRestantes(0);
                   }}
                 >
                   DETENER
