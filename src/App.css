@@ -52,3 +52,87 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Estilos del Formulario */
+.formulario-tarea {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+}
+
+.campo label {
+  font-size: 0.85rem;
+  color: var(--texto-secundario);
+  text-transform: uppercase;
+}
+
+.campo input {
+  background-color: var(--bg-principal);
+  border: 1px solid var(--borde-tarjeta);
+  border-radius: 6px;
+  padding: 10px 12px;
+  color: var(--texto-blanco);
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.campo input:focus {
+  border-color: var(--verde-brillante);
+}
+
+.boton-crear {
+  margin-top: 10px;
+  background-color: var(--verde-suculenta);
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+}
+
+.boton-crear:hover {
+  background-color: var(--verde-brillante);
+}
+
+/* Estilos de la Lista de Tareas */
+.lista-tareas {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tarjeta-tarea {
+  background-color: var(--bg-principal);
+  border: 1px solid var(--borde-tarjeta);
+  border-radius: 8px;
+  padding: 15px;
+  text-align: left;
+}
+
+.tarjeta-tarea h3 {
+  margin: 0 0 8px 0;
+  font-size: 1.1rem;
+}
+
+.tarjeta-tarea p {
+  margin: 4px 0;
+  font-size: 0.9rem;
+  color: var(--texto-secundario);
+}
+
+.resaltado-verde {
+  color: var(--verde-brillante);
+  font-weight: bold;
+}
