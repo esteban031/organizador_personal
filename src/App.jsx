@@ -1,42 +1,68 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './App.css';
 
 function App() {
-  // 1. Estados para capturar lo que el usuario escribe en cada input
   const [titulo, setTitulo] = useState('');
   const [fechaEntrega, setFechaEntrega] = useState('');
   const [tiempoEstimado, setTiempoEstimado] = useState('');
-
-  // 2. Estado para almacenar el listado completo de tareas
   const [tareas, setTareas] = useState([]);
 
-  // 3. Función que se ejecuta al presionar "CREAR TAREA"
-  const manejarEnvio = (e) => {
-    e.preventDefault(); // Evita que la página se recargue
+  // Estados para el Temporizador
+  const [tareaActiva, setTareaActiva] = useState(null);
+  const [segundosRestantes, setSegundosRestantes] = useState(0);
+  const [enEjecucion, setEnEjecucion] = useState(false);
 
-    // Validamos que los campos no estén vacíos
+  // Hook useEffect para manejar la cuenta regresiva del temporizador
+  useEffect(() => {
+    let intervalo = null;
+
+    if (enEjecucion && segundosRestantes > 0) {
+      intervalo = setInterval(() => {
+        setSegundosRestantes((prev) => prev - 1);
+      }, 1000);
+    } else if (segundosRestantes === 0 && enEjecucion) {
+      setEnEjecucion(false);
+      alert(`¡Tiempo completado para la tarea: "${tareaActiva?.titulo}"!`);
+    }
+
+    return () => clearInterval(intervalo);
+  }, [enEjecucion, segundosRestantes, tareaActiva]);
+
+  // Función para iniciar una sesión de enfoque sobre una tarea
+  const iniciarEnfoque = (tarea) => {
+    setTareaActiva(tarea);
+    setSegundosRestantes(tarea.tiempoEstimado * 60); // Convertimos minutos a segundos
+    setEnEjecucion(true);
+  };
+
+  // Función para formatear segundos a MM:SS
+  const formatearTiempo = (segundos) => {
+    const mins = Math.floor(segundos / 60);
+    const segs = segundos % 60;
+    return `${mins.toString().padStart(2, '0')}:${segs.toString().padStart(2, '0')}`;
+  };
+
+  const manejarEnvio = (e) => {
+    e.preventDefault();
+
     if (!titulo || !fechaEntrega || !tiempoEstimado) {
       alert('Por favor completa todos los campos');
       return;
     }
 
-    // Creamos el objeto de la nueva tarea
     const nuevaTarea = {
-      id: Date.now(), // Identificador único basado en la hora actual
+      id: Date.now(),
       titulo: titulo,
       fechaEntrega: fechaEntrega,
       tiempoEstimado: Number(tiempoEstimado),
       completada: false
     };
 
-    // Agregamos la nueva tarea a la lista existente y ordenamos por fecha de entrega
     const listaActualizada = [...tareas, nuevaTarea].sort(
       (a, b) => new Date(a.fechaEntrega) - new Date(b.fechaEntrega)
     );
 
     setTareas(listaActualizada);
-
-    // Limpiamos los campos del formulario
     setTitulo('');
     setFechaEntrega('');
     setTiempoEstimado('');
@@ -90,9 +116,38 @@ function App() {
           </form>
         </section>
 
-        {/* Columna Derecha: Vista previa de tareas */}
+        {/* Columna Derecha: Temporizador y Lista de Tareas */}
         <section className="panel">
           <h2>Mis Pendientes ({tareas.length})</h2>
+
+          {/* Temporizador de Enfoque Integrado */}
+          {tareaActiva && (
+            <div className="bloque-temporizador">
+              <span className="etiqueta-enfoque">ENFOQUE EN CURSO</span>
+              <h3>{tareaActiva.titulo}</h3>
+              <div className="reloj-digital">{formatearTiempo(segundosRestantes)}</div>
+
+              <div className="controles-temporizador">
+                <button
+                  className="boton-control"
+                  onClick={() => setEnEjecucion(!enEjecucion)}
+                >
+                  {enEjecucion ? 'PAUSAR' : 'REANUDAR'}
+                </button>
+                <button
+                  className="boton-control boton-detener"
+                  onClick={() => {
+                    setEnEjecucion(false);
+                    setTareaActiva(null);
+                  }}
+                >
+                  DETENER
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Lista de Tareas */}
           {tareas.length === 0 ? (
             <p style={{ color: 'var(--texto-secundario)' }}>
               No tienes tareas pendientes. ¡Añade una desde el formulario!
@@ -101,9 +156,20 @@ function App() {
             <ul className="lista-tareas">
               {tareas.map((tarea) => (
                 <li key={tarea.id} className="tarjeta-tarea">
-                  <h3>{tarea.titulo}</h3>
-                  <p>Fecha de entrega: <span className="resaltado-verde">{tarea.fechaEntrega}</span></p>
-                  <p>Tiempo estimado: {tarea.tiempoEstimado} min</p>
+                  <div className="info-tarea">
+                    <h3>{tarea.titulo}</h3>
+                    <p>
+                      Fecha de entrega:{' '}
+                      <span className="resaltado-verde">{tarea.fechaEntrega}</span>
+                    </p>
+                    <p>Tiempo estimado: {tarea.tiempoEstimado} min</p>
+                  </div>
+                  <button
+                    className="boton-empezar"
+                    onClick={() => iniciarEnfoque(tarea)}
+                  >
+                    EMPEZAR ▶
+                  </button>
                 </li>
               ))}
             </ul>

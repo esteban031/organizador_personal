@@ -136,3 +136,76 @@
   color: var(--verde-brillante);
   font-weight: bold;
 }
+
+/* Bloque del Temporizador de Enfoque */
+.bloque-temporizador {
+  background-color: var(--bg-principal);
+  border: 2px solid var(--verde-suculenta);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 25px;
+  text-align: center;
+  box-shadow: 0 0 15px rgba(90, 138, 112, 0.2);
+}
+
+.etiqueta-enfoque {
+  font-size: 0.75rem;
+  color: var(--verde-brillante);
+  letter-spacing: 1.5px;
+  font-weight: bold;
+}
+
+.bloque-temporizador h3 {
+  margin: 8px 0 15px 0;
+  font-size: 1.3rem;
+}
+
+.reloj-digital {
+  font-size: 2.8rem;
+  font-family: monospace;
+  font-weight: bold;
+  color: var(--verde-brillante);
+  margin-bottom: 15px;
+}
+
+.controles-temporizador {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.boton-control {
+  background-color: var(--verde-suculenta);
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.boton-detener {
+  background-color: #a34848;
+}
+
+/* Alineación de la tarjeta con el botón "EMPEZAR" */
+.tarjeta-tarea {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.boton-empezar {
+  background-color: var(--verde-suculenta);
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.boton-empezar:hover {
+  background-color: var(--verde-brillante);
+}
