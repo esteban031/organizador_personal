@@ -209,3 +209,25 @@
 .boton-empezar:hover {
   background-color: var(--verde-brillante);
 }
+
+.acciones-tarea {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.boton-eliminar {
+  background-color: transparent;
+  color: #a34848;
+  border: 1px solid #a34848;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.boton-eliminar:hover {
+  background-color: #a34848;
+  color: #ffffff;
+}

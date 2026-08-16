@@ -5,14 +5,24 @@ function App() {
   const [titulo, setTitulo] = useState('');
   const [fechaEntrega, setFechaEntrega] = useState('');
   const [tiempoEstimado, setTiempoEstimado] = useState('');
-  const [tareas, setTareas] = useState([]);
+
+  // 1. Cargar tareas iniciales desde localStorage si existen
+  const [tareas, setTareas] = useState(() => {
+    const tareasGuardadas = localStorage.getItem('mis_tareas');
+    return tareasGuardadas ? JSON.parse(tareasGuardadas) : [];
+  });
 
   // Estados para el Temporizador
   const [tareaActiva, setTareaActiva] = useState(null);
   const [segundosRestantes, setSegundosRestantes] = useState(0);
   const [enEjecucion, setEnEjecucion] = useState(false);
 
-  // Hook useEffect para manejar la cuenta regresiva del temporizador
+  // 2. Guardar en localStorage cada vez que cambia el arreglo 'tareas'
+  useEffect(() => {
+    localStorage.setItem('mis_tareas', JSON.stringify(tareas));
+  }, [tareas]);
+
+  // Hook del temporizador
   useEffect(() => {
     let intervalo = null;
 
@@ -28,14 +38,12 @@ function App() {
     return () => clearInterval(intervalo);
   }, [enEjecucion, segundosRestantes, tareaActiva]);
 
-  // Función para iniciar una sesión de enfoque sobre una tarea
   const iniciarEnfoque = (tarea) => {
     setTareaActiva(tarea);
-    setSegundosRestantes(tarea.tiempoEstimado * 60); // Convertimos minutos a segundos
+    setSegundosRestantes(tarea.tiempoEstimado * 60);
     setEnEjecucion(true);
   };
 
-  // Función para formatear segundos a MM:SS
   const formatearTiempo = (segundos) => {
     const mins = Math.floor(segundos / 60);
     const segs = segundos % 60;
@@ -66,6 +74,18 @@ function App() {
     setTitulo('');
     setFechaEntrega('');
     setTiempoEstimado('');
+  };
+
+  // 3. Función para eliminar una tarea de la lista
+  const eliminarTarea = (id) => {
+    const tareasFiltradas = tareas.filter((tarea) => tarea.id !== id);
+    setTareas(tareasFiltradas);
+
+    // Si borramos la tarea que estaba activa en el temporizador, lo detenemos
+    if (tareaActiva && tareaActiva.id === id) {
+      setTareaActiva(null);
+      setEnEjecucion(false);
+    }
   };
 
   return (
@@ -120,7 +140,7 @@ function App() {
         <section className="panel">
           <h2>Mis Pendientes ({tareas.length})</h2>
 
-          {/* Temporizador de Enfoque Integrado */}
+          {/* Temporizador */}
           {tareaActiva && (
             <div className="bloque-temporizador">
               <span className="etiqueta-enfoque">ENFOQUE EN CURSO</span>
@@ -164,12 +184,22 @@ function App() {
                     </p>
                     <p>Tiempo estimado: {tarea.tiempoEstimado} min</p>
                   </div>
-                  <button
-                    className="boton-empezar"
-                    onClick={() => iniciarEnfoque(tarea)}
-                  >
-                    EMPEZAR ▶
-                  </button>
+
+                  <div className="acciones-tarea">
+                    <button
+                      className="boton-empezar"
+                      onClick={() => iniciarEnfoque(tarea)}
+                    >
+                      EMPEZAR ▶
+                    </button>
+                    <button
+                      className="boton-eliminar"
+                      onClick={() => eliminarTarea(tarea.id)}
+                      title="Eliminar tarea"
+                    >
+                      ✕
+                    </button>
+                  </div>
                 </li>
               ))}
             </ul>
