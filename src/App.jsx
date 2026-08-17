@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './App.css';
+import fondoPerezoso from './assets/perezozoFondo.jpeg'; 
 
 function App() {
   const [titulo, setTitulo] = useState('');
@@ -222,140 +223,143 @@ function App() {
   };
 
   return (
-    <div className="app-container">
-      {/* Canvas y Video para transmitir el temporizador superpuesto */}
-      <canvas ref={canvasRef} style={{ display: 'none' }} />
-      <video ref={videoRef} autoPlay muted style={{ display: 'none' }} />
+  <div className="app-container">
+    {/* Canvas y Video para transmitir el temporizador superpuesto */}
+    <canvas ref={canvasRef} style={{ display: 'none' }} />
+    <video ref={videoRef} autoPlay muted style={{ display: 'none' }} />
 
-      <header className="header">
-        <h1>MI ORGANIZADOR DE TIEMPO</h1>
-        <p>Gestiona tus pendientes y enfócate sin distracciones</p>
-      </header>
+    <header className="header">
+      <h1>LA AGENDA DEL PROCASTINADOR</h1>
+      <p>Porque procrastinar también es un arte... y yo soy Da Vinci</p>
+    </header>
 
-      <main className="main-layout">
-        {/* Columna Izquierda: Formulario */}
-        <section className="panel">
-          <h2>Añadir Nueva Tarea</h2>
-          <form onSubmit={manejarEnvio} className="formulario-tarea">
-            <div className="campo">
-              <label>Título de la tarea</label>
-              <input
-                type="text"
-                placeholder="Ej. Tarea U, Organizar documento..."
-                value={titulo}
-                onChange={(e) => setTitulo(e.target.value)}
-              />
+    <main className="main-layout">
+      {/* Columna Izquierda: Formulario */}
+      <section className="panel">
+        <h2>Añadir Nueva Tarea</h2>
+        <form onSubmit={manejarEnvio} className="formulario-tarea">
+          <div className="campo">
+            <label>Título de la tarea</label>
+            <input
+              type="text"
+              placeholder="Ej. Tarea U, Organizar documento..."
+              value={titulo}
+              onChange={(e) => setTitulo(e.target.value)}
+            />
+          </div>
+
+          <div className="campo">
+            <label>Fecha de Entrega</label>
+            <input
+              type="date"
+              value={fechaEntrega}
+              onChange={(e) => setFechaEntrega(e.target.value)}
+            />
+          </div>
+
+          <div className="campo">
+            <label>Duración del sufrimiento (min)</label>
+            <input
+              type="number"
+              placeholder="Ej. 25, 45..."
+              min="1"
+              value={tiempoEstimado}
+              onChange={(e) => setTiempoEstimado(e.target.value)}
+            />
+          </div>
+
+          <button type="submit" className="boton-crear">
+            CREAR TAREA
+          </button>
+        </form>
+      </section>
+
+      {/* Columna Derecha: Temporizador y Lista (Con Imagen de Fondo) */}
+      <section 
+        className="panel panel-pendientes"
+        style={{ '--imagen-fondo': `url(${fondoPerezoso})` }}
+      >
+        <h2>Mis Pendientes ({tareas.length})</h2>
+
+        {/* Temporizador Principal */}
+        {tareaActiva && (
+          <div className="bloque-temporizador">
+            <div className="encabezado-temporizador">
+              <span className="etiqueta-enfoque">ENFOQUE EN CURSO</span>
+              <button
+                className="boton-minimizar"
+                onClick={alternarVentanaFlotante}
+                title="Superponer en otras pestañas"
+              >
+                {pipActivo ? 'Restaurar' : '🗔 Superponer en pantalla'}
+              </button>
             </div>
 
-            <div className="campo">
-              <label>Fecha de Entrega</label>
-              <input
-                type="date"
-                value={fechaEntrega}
-                onChange={(e) => setFechaEntrega(e.target.value)}
-              />
+            <h3>{tareaActiva.titulo}</h3>
+            <div className="reloj-digital">{formatearTiempo(segundosRestantes)}</div>
+
+            <div className="controles-temporizador">
+              <button
+                className="boton-control"
+                onClick={() => setEnEjecucion(!enEjecucion)}
+              >
+                {enEjecucion ? 'PAUSAR' : 'REANUDAR'}
+              </button>
+              <button
+                className="boton-control boton-detener"
+                onClick={() => {
+                  setEnEjecucion(false);
+                  setTareaActiva(null);
+                  setSegundosRestantes(0);
+                }}
+              >
+                DETENER
+              </button>
             </div>
+          </div>
+        )}
 
-            <div className="campo">
-              <label>Tiempo Estimado (minutos)</label>
-              <input
-                type="number"
-                placeholder="Ej. 25, 45..."
-                min="1"
-                value={tiempoEstimado}
-                onChange={(e) => setTiempoEstimado(e.target.value)}
-              />
-            </div>
+        {/* Lista de Tareas */}
+        {tareas.length === 0 ? (
+          <p className="mensaje-vacio">
+            No tienes tareas pendientes. Aun somos felices 
+          </p>
+        ) : (
+          <ul className="lista-tareas">
+            {tareas.map((tarea) => (
+              <li key={tarea.id} className="tarjeta-tarea">
+                <div className="info-tarea">
+                  <h3>{tarea.titulo}</h3>
+                  <p>
+                    Fecha de entrega:{' '}
+                    <span className="resaltado-verde">{tarea.fechaEntrega}</span>
+                  </p>
+                  <p>Tiempo estimado: {tarea.tiempoEstimado} min</p>
+                </div>
 
-            <button type="submit" className="boton-crear">
-              CREAR TAREA
-            </button>
-          </form>
-        </section>
-
-        {/* Columna Derecha: Temporizador y Lista */}
-        <section className="panel">
-          <h2>Mis Pendientes ({tareas.length})</h2>
-
-          {/* Temporizador Principal */}
-          {tareaActiva && (
-            <div className="bloque-temporizador">
-              <div className="encabezado-temporizador">
-                <span className="etiqueta-enfoque">ENFOQUE EN CURSO</span>
-                <button
-                  className="boton-minimizar"
-                  onClick={alternarVentanaFlotante}
-                  title="Superponer en otras pestañas"
-                >
-                  {pipActivo ? 'Restaurar' : '🗔 Superponer en pantalla'}
-                </button>
-              </div>
-
-              <h3>{tareaActiva.titulo}</h3>
-              <div className="reloj-digital">{formatearTiempo(segundosRestantes)}</div>
-
-              <div className="controles-temporizador">
-                <button
-                  className="boton-control"
-                  onClick={() => setEnEjecucion(!enEjecucion)}
-                >
-                  {enEjecucion ? 'PAUSAR' : 'REANUDAR'}
-                </button>
-                <button
-                  className="boton-control boton-detener"
-                  onClick={() => {
-                    setEnEjecucion(false);
-                    setTareaActiva(null);
-                    setSegundosRestantes(0);
-                  }}
-                >
-                  DETENER
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Lista de Tareas */}
-          {tareas.length === 0 ? (
-            <p style={{ color: 'var(--texto-secundario)' }}>
-              No tienes tareas pendientes. ¡Añade una desde el formulario!
-            </p>
-          ) : (
-            <ul className="lista-tareas">
-              {tareas.map((tarea) => (
-                <li key={tarea.id} className="tarjeta-tarea">
-                  <div className="info-tarea">
-                    <h3>{tarea.titulo}</h3>
-                    <p>
-                      Fecha de entrega:{' '}
-                      <span className="resaltado-verde">{tarea.fechaEntrega}</span>
-                    </p>
-                    <p>Tiempo estimado: {tarea.tiempoEstimado} min</p>
-                  </div>
-
-                  <div className="acciones-tarea">
-                    <button
-                      className="boton-empezar"
-                      onClick={() => iniciarEnfoque(tarea)}
-                    >
-                      EMPEZAR ▶
-                    </button>
-                    <button
-                      className="boton-eliminar"
-                      onClick={() => eliminarTarea(tarea.id)}
-                      title="Eliminar tarea"
-                    >
-                      ✕
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </main>
-    </div>
-  );
+                <div className="acciones-tarea">
+                  <button
+                    className="boton-empezar"
+                    onClick={() => iniciarEnfoque(tarea)}
+                  >
+                    EMPEZAR ▶
+                  </button>
+                  <button
+                    className="boton-eliminar"
+                    onClick={() => eliminarTarea(tarea.id)}
+                    title="Eliminar tarea"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </main>
+  </div>
+);
 }
 
 export default App;

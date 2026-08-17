@@ -343,3 +343,31 @@
 .boton-play-widget:hover {
   background-color: var(--verde-brillante);
 }
+
+/* Panel de pendientes con fondo ajustado a todo el contenedor */
+.panel-pendientes {
+  position: relative;
+  background-image: 
+    linear-gradient(rgba(30, 30, 30, 0.82), rgba(30, 30, 30, 0.82)),
+    var(--imagen-fondo);
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover; /* Hace que la imagen cubra todo el espacio del contenedor */
+  z-index: 1;
+  min-height: 400px; /* Asegura suficiente altura visible si no hay tareas */
+}
+
+/* Formato del texto en estado vacío */
+.mensaje-vacio {
+  color: #e0e0e0;
+  text-align: center;
+  padding: 60px 20px;
+  font-weight: 500;
+  font-size: 1.05rem;
+}
+
+/* Transparencia oscura en las tarjetas para mantener legibilidad sobre la ilustración */
+.tarjeta-tarea {
+  background-color: rgba(43, 45, 48, 0.90);
+  backdrop-filter: blur(4px);
+}
